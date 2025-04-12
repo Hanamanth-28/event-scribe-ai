@@ -2,11 +2,38 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Badge } from "@/components/ui/badge";
 
 const Navbar = () => {
   const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const [backendStatus, setBackendStatus] = useState<'loading' | 'online' | 'offline'>('loading');
+
+  useEffect(() => {
+    // Check backend connection status
+    const checkBackendStatus = async () => {
+      try {
+        const response = await fetch('http://localhost:8080/api/health', {
+          signal: AbortSignal.timeout(5000) // 5 second timeout
+        });
+        if (response.ok) {
+          setBackendStatus('online');
+        } else {
+          setBackendStatus('offline');
+        }
+      } catch (error) {
+        setBackendStatus('offline');
+      }
+    };
+
+    checkBackendStatus();
+    // Check status periodically
+    const intervalId = setInterval(checkBackendStatus, 30000); // Every 30 seconds
+    
+    return () => clearInterval(intervalId);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -22,6 +49,13 @@ const Navbar = () => {
         </Link>
         
         <div className="flex items-center gap-4">
+          {backendStatus !== 'online' && (
+            <Badge variant="destructive" className="flex items-center gap-1">
+              <AlertCircle className="h-3 w-3" />
+              {backendStatus === 'loading' ? 'Connecting...' : 'Backend Offline'}
+            </Badge>
+          )}
+          
           {isAuthenticated ? (
             <>
               <Link to="/dashboard">

@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { authService } from "@/services/api";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -15,6 +16,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -22,8 +24,10 @@ const Register = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
     
     if (password !== confirmPassword) {
+      setError("Passwords don't match. Please try again.");
       toast({
         variant: "destructive",
         title: "Passwords don't match",
@@ -45,6 +49,7 @@ const Register = () => {
         });
         navigate("/dashboard");
       } else {
+        setError(response.message || "Failed to create account. Please try again.");
         toast({
           variant: "destructive",
           title: "Registration failed",
@@ -52,15 +57,27 @@ const Register = () => {
         });
       }
     } catch (error) {
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : "An unexpected error occurred. Please try again.";
+        
+      setError(errorMessage);
       toast({
         variant: "destructive",
         title: "Registration error",
-        description: "An unexpected error occurred. Please try again.",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
     }
   };
+
+  const isBackendConnectionError = error && (
+    error.includes("Failed to fetch") || 
+    error.includes("connect to server") || 
+    error.includes("Connection timeout") ||
+    error.includes("backend is running")
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -75,6 +92,22 @@ const Register = () => {
               Get started with EventScribe
             </p>
           </div>
+          
+          {error && (
+            <Alert variant={isBackendConnectionError ? "destructive" : "default"}>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                {isBackendConnectionError ? (
+                  <>
+                    <p><strong>Backend connection error:</strong> {error}</p>
+                    <p className="mt-2 text-sm">Make sure your Spring Boot application is running on <code>http://localhost:8080</code></p>
+                  </>
+                ) : (
+                  error
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
           
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">

@@ -1,9 +1,8 @@
-
 import { LoginCredentials, RegisterCredentials, AuthResponse, Event, ApiResponse } from '@/types';
 
 const API_URL = 'http://localhost:8080/api';
 
-// Function to handle API errors
+// Function to handle API errors and connection issues
 const handleResponse = async <T>(response: Response): Promise<ApiResponse<T>> => {
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -25,13 +24,20 @@ export const authService = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
+        // Add timeout to prevent long waiting when server is down
+        signal: AbortSignal.timeout(10000) // 10 second timeout
       });
       
       return handleResponse<AuthResponse>(response);
     } catch (error) {
+      console.error('Login connection error:', error);
       return { 
         success: false, 
-        message: error instanceof Error ? error.message : 'An unknown error occurred' 
+        message: error instanceof Error 
+          ? (error.name === 'TimeoutError' 
+              ? 'Connection timeout. Is the Spring Boot backend running at http://localhost:8080?' 
+              : error.message)
+          : 'Failed to connect to server. Please ensure your Spring Boot backend is running.'
       };
     }
   },
@@ -42,13 +48,20 @@ export const authService = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
+        // Add timeout to prevent long waiting when server is down
+        signal: AbortSignal.timeout(10000) // 10 second timeout
       });
       
       return handleResponse<AuthResponse>(response);
     } catch (error) {
+      console.error('Registration connection error:', error);
       return { 
         success: false, 
-        message: error instanceof Error ? error.message : 'An unknown error occurred' 
+        message: error instanceof Error 
+          ? (error.name === 'TimeoutError' 
+              ? 'Connection timeout. Is the Spring Boot backend running at http://localhost:8080?' 
+              : error.message)
+          : 'Failed to connect to server. Please ensure your Spring Boot backend is running.'
       };
     }
   },
@@ -63,13 +76,19 @@ export const eventsService = {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json' 
         },
+        signal: AbortSignal.timeout(10000)
       });
       
       return handleResponse<Event[]>(response);
     } catch (error) {
+      console.error('Get events error:', error);
       return { 
         success: false, 
-        message: error instanceof Error ? error.message : 'An unknown error occurred' 
+        message: error instanceof Error 
+          ? (error.name === 'TimeoutError' 
+              ? 'Connection timeout. Is the Spring Boot backend running?' 
+              : error.message)
+          : 'Failed to connect to server. Please check your backend connection.'
       };
     }
   },
@@ -83,6 +102,7 @@ export const eventsService = {
           'Content-Type': 'application/json' 
         },
         body: JSON.stringify(event),
+        signal: AbortSignal.timeout(10000)
       });
       
       return handleResponse<Event>(response);
@@ -103,6 +123,7 @@ export const eventsService = {
           'Content-Type': 'application/json' 
         },
         body: JSON.stringify(event),
+        signal: AbortSignal.timeout(10000)
       });
       
       return handleResponse<Event>(response);
@@ -122,6 +143,7 @@ export const eventsService = {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json' 
         },
+        signal: AbortSignal.timeout(10000)
       });
       
       return handleResponse<void>(response);
@@ -145,13 +167,19 @@ export const chatService = {
           'Content-Type': 'application/json' 
         },
         body: JSON.stringify({ message }),
+        signal: AbortSignal.timeout(10000)
       });
       
       return handleResponse<string>(response);
     } catch (error) {
+      console.error('Chat service error:', error);
       return { 
         success: false, 
-        message: error instanceof Error ? error.message : 'An unknown error occurred' 
+        message: error instanceof Error 
+          ? (error.name === 'TimeoutError' 
+              ? 'Connection timeout. Is the Spring Boot backend running?' 
+              : error.message)
+          : 'Failed to connect to server. Please check your backend connection.'
       };
     }
   },
