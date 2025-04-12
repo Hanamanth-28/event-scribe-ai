@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { authService } from "@/services/api";
-import { CalendarDays, AlertCircle } from "lucide-react";
+import { CalendarDays, AlertCircle, Server } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const Register = () => {
@@ -93,19 +93,27 @@ const Register = () => {
             </p>
           </div>
           
-          {error && (
-            <Alert variant={isBackendConnectionError ? "destructive" : "default"}>
-              <AlertCircle className="h-4 w-4" />
+          {isBackendConnectionError && (
+            <Alert variant="destructive">
+              <Server className="h-4 w-4" />
               <AlertDescription>
-                {isBackendConnectionError ? (
-                  <>
-                    <p><strong>Backend connection error:</strong> {error}</p>
-                    <p className="mt-2 text-sm">Make sure your Spring Boot application is running on <code>http://localhost:8080</code></p>
-                  </>
-                ) : (
-                  error
-                )}
+                <p><strong>Backend connection error:</strong> {error}</p>
+                <div className="mt-2 text-sm">
+                  <p>Make sure your Spring Boot application is:</p>
+                  <ul className="list-disc pl-5 mt-1 space-y-1">
+                    <li>Running on <code>http://localhost:8080</code></li>
+                    <li>Has CORS configured to allow requests from this frontend</li>
+                    <li>Has API endpoints at <code>/api/auth/register</code> and <code>/api/auth/login</code></li>
+                  </ul>
+                </div>
               </AlertDescription>
+            </Alert>
+          )}
+          
+          {error && !isBackendConnectionError && (
+            <Alert variant="default">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
           

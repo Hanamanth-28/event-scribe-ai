@@ -1,3 +1,4 @@
+
 import { LoginCredentials, RegisterCredentials, AuthResponse, Event, ApiResponse } from '@/types';
 
 const API_URL = 'http://localhost:8080/api';
@@ -24,8 +25,8 @@ export const authService = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
-        // Add timeout to prevent long waiting when server is down
-        signal: AbortSignal.timeout(10000) // 10 second timeout
+        // Increased timeout to give the backend more time to respond
+        signal: AbortSignal.timeout(15000) // 15 second timeout
       });
       
       return handleResponse<AuthResponse>(response);
@@ -35,7 +36,7 @@ export const authService = {
         success: false, 
         message: error instanceof Error 
           ? (error.name === 'TimeoutError' 
-              ? 'Connection timeout. Is the Spring Boot backend running at http://localhost:8080?' 
+              ? 'Connection timeout. Please ensure your Spring Boot backend is running at http://localhost:8080 and properly configured.' 
               : error.message)
           : 'Failed to connect to server. Please ensure your Spring Boot backend is running.'
       };
@@ -48,8 +49,8 @@ export const authService = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
-        // Add timeout to prevent long waiting when server is down
-        signal: AbortSignal.timeout(10000) // 10 second timeout
+        // Increased timeout to give the backend more time to respond
+        signal: AbortSignal.timeout(15000) // 15 second timeout
       });
       
       return handleResponse<AuthResponse>(response);
@@ -59,7 +60,7 @@ export const authService = {
         success: false, 
         message: error instanceof Error 
           ? (error.name === 'TimeoutError' 
-              ? 'Connection timeout. Is the Spring Boot backend running at http://localhost:8080?' 
+              ? 'Connection timeout. Please ensure your Spring Boot backend is running at http://localhost:8080 and properly configured.' 
               : error.message)
           : 'Failed to connect to server. Please ensure your Spring Boot backend is running.'
       };

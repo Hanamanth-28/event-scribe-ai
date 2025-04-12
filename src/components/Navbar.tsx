@@ -2,9 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays, AlertCircle } from "lucide-react";
+import { CalendarDays, AlertCircle, Server } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const Navbar = () => {
   const { isAuthenticated, logout } = useAuth();
@@ -49,12 +50,25 @@ const Navbar = () => {
         </Link>
         
         <div className="flex items-center gap-4">
-          {backendStatus !== 'online' && (
-            <Badge variant="destructive" className="flex items-center gap-1">
-              <AlertCircle className="h-3 w-3" />
-              {backendStatus === 'loading' ? 'Connecting...' : 'Backend Offline'}
-            </Badge>
-          )}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge 
+                  variant={backendStatus === 'online' ? "outline" : "destructive"} 
+                  className="flex items-center gap-1 cursor-help"
+                >
+                  <Server className="h-3 w-3" />
+                  {backendStatus === 'loading' ? 'Connecting...' : 
+                   backendStatus === 'online' ? 'Backend Online' : 'Backend Offline'}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                {backendStatus === 'online' 
+                  ? 'Spring Boot backend is connected' 
+                  : 'Spring Boot backend is not running at http://localhost:8080'}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           
           {isAuthenticated ? (
             <>
