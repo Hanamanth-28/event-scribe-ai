@@ -86,12 +86,21 @@ const Login = () => {
               <AlertDescription>
                 <p><strong>Backend connection error:</strong> {error}</p>
                 <div className="mt-2 text-sm">
-                  <p>Make sure your Spring Boot application is:</p>
-                  <ul className="list-disc pl-5 mt-1 space-y-1">
-                    <li>Running on <code>http://localhost:8080</code></li>
-                    <li>Has CORS configured to allow requests from this frontend</li>
-                    <li>Has API endpoints at <code>/api/auth/register</code> and <code>/api/auth/login</code></li>
-                  </ul>
+                  <p>To run this application, you need to:</p>
+                  <ol className="list-decimal pl-5 mt-1 space-y-1">
+                    <li>Create a Spring Boot application on your local machine</li>
+                    <li>Configure it to run on <code>http://localhost:8080</code></li>
+                    <li>Implement these API endpoints:
+                      <ul className="list-disc pl-5 mt-1">
+                        <li><code>/api/health</code> - Health check endpoint</li>
+                        <li><code>/api/auth/login</code> - Authentication endpoint</li>
+                        <li><code>/api/auth/register</code> - Registration endpoint</li>
+                        <li><code>/api/events</code> - Events management endpoints</li>
+                      </ul>
+                    </li>
+                    <li>Enable CORS to allow requests from this frontend</li>
+                  </ol>
+                  <p className="mt-2">Once your backend is running, refresh this page and try logging in again.</p>
                 </div>
               </AlertDescription>
             </Alert>
