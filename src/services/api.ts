@@ -1,4 +1,3 @@
-
 import { LoginCredentials, RegisterCredentials, AuthResponse, Event, ApiResponse } from '@/types';
 
 const API_URL = 'http://localhost:8080/api';

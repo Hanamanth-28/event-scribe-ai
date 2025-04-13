@@ -19,7 +19,11 @@ const Navbar = () => {
     const checkBackendStatus = async () => {
       try {
         const response = await fetch('http://localhost:8080/api/health', {
-          signal: AbortSignal.timeout(5000) // 5 second timeout
+          signal: AbortSignal.timeout(5000), // 5 second timeout
+          mode: 'cors', // Ensure CORS is enabled
+          headers: {
+            'Accept': 'application/json'
+          }
         });
         if (response.ok) {
           setBackendStatus('online');
@@ -29,6 +33,7 @@ const Navbar = () => {
           setShowBackendAlert(true);
         }
       } catch (error) {
+        console.error("Backend connection error:", error);
         setBackendStatus('offline');
         setShowBackendAlert(true);
       }
@@ -111,7 +116,9 @@ const Navbar = () => {
                 <ol className="list-decimal pl-5 mt-1 space-y-1">
                   <li>Create a Spring Boot application on your local machine</li>
                   <li>Configure it to run on <code>http://localhost:8080</code></li>
-                  <li>Implement these API endpoints:
+                  <li>Set the <code>db_password</code> environment variable with your MongoDB password</li>
+                  <li>Start the Spring Boot application with <code>mvn spring-boot:run</code> command</li>
+                  <li>Ensure it implements these API endpoints:
                     <ul className="list-disc pl-5 mt-1">
                       <li><code>/api/health</code> - Health check endpoint</li>
                       <li><code>/api/auth/login</code> - Authentication endpoint</li>
@@ -119,7 +126,6 @@ const Navbar = () => {
                       <li><code>/api/events</code> - Events management endpoints</li>
                     </ul>
                   </li>
-                  <li>Enable CORS to allow requests from this frontend</li>
                 </ol>
                 <p className="mt-2">Once your backend is running, refresh this page.</p>
               </div>
