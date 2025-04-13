@@ -60,6 +60,7 @@ public class WebSecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList(
+            "http://localhost:8081",
             "http://localhost:5173", 
             "https://f9eb0ab8-f3e9-479e-b298-078c1b865294.lovableproject.com"
         ));

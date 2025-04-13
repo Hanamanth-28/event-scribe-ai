@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { Link, useNavigate } from "react-router-dom";
@@ -19,7 +18,7 @@ const Navbar = () => {
     const checkBackendStatus = async () => {
       try {
         const response = await fetch('http://localhost:8080/api/health', {
-          signal: AbortSignal.timeout(5000), // 5 second timeout
+          signal: AbortSignal.timeout(10000), // 10 second timeout for slower connections
           mode: 'cors', // Ensure CORS is enabled
           headers: {
             'Accept': 'application/json'
@@ -114,8 +113,8 @@ const Navbar = () => {
               <div className="mt-2 text-sm">
                 <p>To run this application, you need to:</p>
                 <ol className="list-decimal pl-5 mt-1 space-y-1">
-                  <li>Create a Spring Boot application on your local machine</li>
-                  <li>Configure it to run on <code>http://localhost:8080</code></li>
+                  <li>Make sure the Spring Boot application is running on port 8080</li>
+                  <li>Verify that <code>http://localhost:8080/api/health</code> is accessible</li>
                   <li>Set the <code>db_password</code> environment variable with your MongoDB password</li>
                   <li>Start the Spring Boot application with <code>mvn spring-boot:run</code> command</li>
                   <li>Ensure it implements these API endpoints:
