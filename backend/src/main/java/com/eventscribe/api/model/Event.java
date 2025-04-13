@@ -1,28 +1,22 @@
 
 package com.eventscribe.api.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "events")
+@Document(collection = "events")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Event {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     
     private String title;
     private String description;
@@ -33,6 +27,5 @@ public class Event {
     private boolean isAllDay;
     private String color;
     
-    @ManyToOne
     private User createdBy;
 }

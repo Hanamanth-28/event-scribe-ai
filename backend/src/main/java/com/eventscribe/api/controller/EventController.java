@@ -32,7 +32,7 @@ public class EventController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EventDto> getEvent(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<EventDto> getEvent(@PathVariable String id, Authentication authentication) {
         return ResponseEntity.ok(eventService.getEvent(id, authentication.getName()));
     }
 
@@ -42,12 +42,12 @@ public class EventController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EventDto> updateEvent(@PathVariable Long id, @RequestBody EventDto eventDto, Authentication authentication) {
+    public ResponseEntity<EventDto> updateEvent(@PathVariable String id, @RequestBody EventDto eventDto, Authentication authentication) {
         return ResponseEntity.ok(eventService.updateEvent(id, eventDto, authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEvent(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<Void> deleteEvent(@PathVariable String id, Authentication authentication) {
         eventService.deleteEvent(id, authentication.getName());
         return ResponseEntity.ok().build();
     }

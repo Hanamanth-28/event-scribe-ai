@@ -33,7 +33,7 @@ public class EventService {
                 .collect(Collectors.toList());
     }
 
-    public EventDto getEvent(Long id, String email) {
+    public EventDto getEvent(String id, String email) {
         Event event = eventRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
         
@@ -57,7 +57,7 @@ public class EventService {
         return convertToDto(eventRepository.save(event));
     }
 
-    public EventDto updateEvent(Long id, EventDto eventDto, String email) {
+    public EventDto updateEvent(String id, EventDto eventDto, String email) {
         Event existingEvent = eventRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
         
@@ -76,7 +76,7 @@ public class EventService {
         return convertToDto(eventRepository.save(updatedEvent));
     }
 
-    public void deleteEvent(Long id, String email) {
+    public void deleteEvent(String id, String email) {
         Event event = eventRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
         
@@ -110,6 +110,9 @@ public class EventService {
         DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
         
         Event event = new Event();
+        if (eventDto.getId() != null) {
+            event.setId(eventDto.getId());
+        }
         event.setTitle(eventDto.getTitle());
         event.setDescription(eventDto.getDescription());
         event.setStartDate(LocalDateTime.parse(eventDto.getStartDate(), formatter));
