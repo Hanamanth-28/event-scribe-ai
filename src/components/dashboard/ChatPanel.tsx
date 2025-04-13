@@ -26,7 +26,7 @@ const ChatPanel = () => {
   return (
     <div className="flex flex-col h-full border rounded-lg overflow-hidden">
       <div className="bg-muted/50 py-3 px-4 border-b">
-        <h3 className="font-medium">AI Assistant</h3>
+        <h3 className="font-medium">AI Assistant (Gemini-powered)</h3>
       </div>
       
       <div className="flex-1 overflow-y-auto p-4 space-y-4">

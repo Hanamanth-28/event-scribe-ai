@@ -17,6 +17,10 @@ interface ChatContextType {
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
+// Gemini API key and URL
+const GEMINI_API_KEY = "AIzaSyCbkxiJowyTvUZUXq6dLtGAMxF2jZTKhhk";
+const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
 export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -32,6 +36,51 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated, getToken } = useAuth();
   const { createEvent } = useEvents();
   const { toast } = useToast();
+
+  // Function to call Gemini API
+  const callGeminiAPI = async (prompt: string): Promise<string> => {
+    try {
+      const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are an event planning assistant that helps users plan and organize events. 
+              Keep your responses focused on event planning and scheduling.
+              Current conversation: ${JSON.stringify(messages.map(m => ({ role: m.sender, content: m.content })))}
+              User query: ${prompt}`
+            }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 1000,
+          }
+        })
+      });
+
+      if (!response.ok) {
+        console.error('Gemini API error:', await response.text());
+        throw new Error('Failed to get response from Gemini API');
+      }
+
+      const data = await response.json();
+      // Extract the text from the response
+      if (data.candidates && data.candidates[0]?.content?.parts && data.candidates[0].content.parts[0]?.text) {
+        return data.candidates[0].content.parts[0].text;
+      } else {
+        console.error('Unexpected Gemini API response structure:', data);
+        throw new Error('Invalid response format from Gemini API');
+      }
+    } catch (error) {
+      console.error('Error calling Gemini API:', error);
+      throw error;
+    }
+  };
 
   const sendMessage = async (content: string) => {
     if (!content.trim()) return;
@@ -81,35 +130,40 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     
-    // Send to API
     try {
-      // TODO: Replace with actual API call when backend is ready
-      // const response = await chatService.sendMessage(token, content);
+      // Call Gemini API instead of the demo response
+      const aiResponse = await callGeminiAPI(content);
       
-      // For demo purposes, simulate AI response
-      setTimeout(() => {
-        const aiResponse = generateDemoResponse(content);
-        
-        setMessages(prevMessages => [
-          ...prevMessages,
-          {
-            id: uuidv4(),
-            content: aiResponse,
-            sender: "ai",
-            timestamp: new Date(),
-          },
-        ]);
-        setLoading(false);
-      }, 1000);
+      setMessages(prevMessages => [
+        ...prevMessages,
+        {
+          id: uuidv4(),
+          content: aiResponse,
+          sender: "ai",
+          timestamp: new Date(),
+        },
+      ]);
     } catch (err) {
+      console.error('AI response error:', err);
       setError("Failed to get response from assistant");
-      setLoading(false);
+      
+      setMessages(prevMessages => [
+        ...prevMessages,
+        {
+          id: uuidv4(),
+          content: "I'm having trouble connecting to the AI service right now. Please try again later.",
+          sender: "ai",
+          timestamp: new Date(),
+        },
+      ]);
       
       toast({
         title: "Error",
         description: "Failed to communicate with the AI assistant.",
         variant: "destructive",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -122,25 +176,6 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
         timestamp: new Date(),
       },
     ]);
-  };
-  
-  // Demo response generator (remove when backend is ready)
-  const generateDemoResponse = (message: string): string => {
-    const lowercaseMsg = message.toLowerCase();
-    
-    if (lowercaseMsg.includes("create event") || lowercaseMsg.includes("schedule") || lowercaseMsg.includes("plan")) {
-      return "I'd be happy to help you create an event! Could you provide details such as the event title, date, time, and location?";
-    }
-    
-    if (lowercaseMsg.includes("hello") || lowercaseMsg.includes("hi")) {
-      return "Hello! How can I assist with your event planning today?";
-    }
-    
-    if (lowercaseMsg.includes("thank")) {
-      return "You're welcome! Is there anything else you'd like help with?";
-    }
-    
-    return "I'm here to help you plan events. You can ask me to create an event, manage your schedule, or provide planning suggestions. What would you like to do?";
   };
 
   return (
