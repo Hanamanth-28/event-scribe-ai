@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { Link, useNavigate } from "react-router-dom";
@@ -127,6 +128,7 @@ const Navbar = () => {
                   </li>
                 </ol>
                 <p className="mt-2">Once your backend is running, refresh this page.</p>
+                <p className="mt-1">The frontend is running on port 8081 while the backend should be on port 8080.</p>
               </div>
             </AlertDescription>
           </Alert>
