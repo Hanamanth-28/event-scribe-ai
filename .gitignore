@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Spring Boot configuration with secrets
+backend/src/main/resources/application.properties
